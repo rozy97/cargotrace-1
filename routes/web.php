@@ -12,6 +12,9 @@ use App\Http\Controllers\Web\ShipmentController;
 use App\Http\Controllers\Web\TrackingController;
 use Illuminate\Support\Facades\Route;
 
+// Lightweight probe for Render health checks and keep-alive pings
+Route::get('/health', fn () => response()->json(['status' => 'ok']));
+
 // Public Guest Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

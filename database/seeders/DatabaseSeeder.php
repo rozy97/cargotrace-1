@@ -730,8 +730,7 @@ class DatabaseSeeder extends Seeder
                 'current_status' => $item['current_status'],
             ]);
 
-            $etaService->evaluate($shipment);
-            $shipment->save();
+            $etaService->recalculateAndSave($shipment);
 
             ShipmentItem::create([
                 'shipment_id' => $shipment->id,
