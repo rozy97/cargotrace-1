@@ -16,8 +16,7 @@ services:
       # Paste the output of `php artisan key:generate --show` (includes the base64: prefix)
       - key: APP_KEY
         sync: false
-      - key: APP_URL
-        sync: false
+      # APP_URL is derived from Render's RENDER_EXTERNAL_HOSTNAME in the entrypoint
       - key: LOG_CHANNEL
         value: stderr
       - key: SESSION_DRIVER
