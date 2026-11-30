@@ -28,18 +28,6 @@ services:
       - key: SEED_DEMO_DATA
         value: "true"
       - key: DB_CONNECTION
-        value: pgsql
-      # Internal private-network URL injected by the Blueprint below
-      - key: DB_URL
-        fromDatabase:
-          name: cargotrace-db
-          property: connectionString
-
-databases:
-  # NOTE: Render's free Postgres expires 30 days after creation (14-day grace
-  # period to upgrade). Recreate or upgrade before then to keep the app alive.
-  - name: cargotrace-db
-    plan: free
-    region: oregon
-    databaseName: cargotrace
-    user: cargotrace
+        value: sqlite
+      # SQLite lives on the container's ephemeral filesystem: data resets on
+      # every redeploy / cold start, then the seeder recreates the demo dataset.

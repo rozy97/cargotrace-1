@@ -10,6 +10,13 @@ if [ -z "${APP_URL:-}" ] && [ -n "${RENDER_EXTERNAL_HOSTNAME:-}" ]; then
     export APP_URL="https://${RENDER_EXTERNAL_HOSTNAME}"
 fi
 
+# SQLite runs on the container's ephemeral filesystem; create the file on boot
+DB_FILE="${DB_DATABASE:-database/database.sqlite}"
+mkdir -p "$(dirname "$DB_FILE")"
+touch "$DB_FILE"
+chown www-data:www-data "$DB_FILE"
+chmod 664 "$DB_FILE"
+
 php artisan optimize
 php artisan migrate --force
 

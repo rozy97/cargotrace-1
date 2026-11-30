@@ -16,7 +16,7 @@ WORKDIR /var/www/html
 COPY . .
 
 RUN composer install --no-dev --no-interaction --optimize-autoloader \
-    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/database \
     && chmod +x /var/www/html/docker-entrypoint.sh
 
 EXPOSE 8000
