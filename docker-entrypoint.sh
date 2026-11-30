@@ -24,8 +24,29 @@ if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     chmod 664 "$DB_FILE"
 fi
 
+# Railway exposes MySQL connection parts directly too; use them if DB_URL was
+# not resolved (e.g. a mistyped service reference).
+if [ "${DB_CONNECTION:-sqlite}" = "mysql" ] && [ -z "${DB_URL:-}" ] && [ -n "${MYSQLHOST:-}" ]; then
+    export DB_HOST="${MYSQLHOST}"
+    export DB_PORT="${MYSQLPORT:-3306}"
+    export DB_DATABASE="${MYSQLDATABASE:-railway}"
+    export DB_USERNAME="${MYSQLUSER:-root}"
+    export DB_PASSWORD="${MYSQLPASSWORD:-}"
+fi
+
 php artisan optimize
-php artisan migrate --force
+
+# The database may still be starting (or waking from sleep) when the app boots.
+for attempt in $(seq 1 30); do
+    if php artisan migrate --force; then
+        break
+    fi
+    if [ "$attempt" = "30" ]; then
+        echo "Database migration failed after 30 attempts" >&2
+        exit 1
+    fi
+    sleep 2
+done
 
 if [ "${SEED_DEMO_DATA:-false}" = "true" ]; then
     USER_COUNT=$(php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo \App\Models\User::count();' 2>/dev/null || echo "0")
