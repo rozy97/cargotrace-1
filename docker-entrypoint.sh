@@ -34,6 +34,14 @@ if [ "${DB_CONNECTION:-sqlite}" = "mysql" ] && [ -z "${DB_URL:-}" ] && [ -n "${M
     export DB_PASSWORD="${MYSQLPASSWORD:-}"
 fi
 
+if [ "${DB_CONNECTION:-sqlite}" = "mysql" ] && [ -z "${DB_URL:-}" ] && [ -z "${DB_HOST:-}" ] && [ -z "${MYSQLHOST:-}" ]; then
+    echo "ERROR: DB_CONNECTION=mysql but no database variables reached this container." >&2
+    echo "Railway: set them on the WEB service, then review and deploy the staged changes." >&2
+    exit 1
+fi
+
+echo "DB_CONNECTION=${DB_CONNECTION:-sqlite} DB_HOST=${DB_HOST:-unset} DB_URL=${DB_URL:+set}"
+
 php artisan optimize
 
 # The database may still be starting (or waking from sleep) when the app boots.
